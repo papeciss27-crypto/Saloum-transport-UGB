@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALOUM Transport - Réservation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7ba7d6 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-text h1 {
+            font-size: 2rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .header-text p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .admin-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-btn:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card h2 {
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border-left: 5px solid #2a5298;
+            padding-left: 1rem;
+        }
+        
+        .trips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .trip-card {
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid #e3f2fd;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .trip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(30, 60, 114, 0.3);
+            border-color: #2a5298;
+        }
+        
+        .trip-destination {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 1rem;
+        }
+        
+        .trip-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2a5298;
+            margin-bottom: 1rem;
+        }
+        
+        .trip-info {
+            display: grid;
+            gap: 0.7rem;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+        
+        .trip-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #555;
+        }
+        
+        .seats-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .seats-low {
+            background: linear-gradient(135deg, #ff9800, #ffb74d);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            margin: 2rem;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-header h3 {
+            color: #1e3c72;
+            font-size: 1.5rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close-btn:hover {
+            color: #1e3c72;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+        
+        .payment-section {
+            background: #f8fbff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            border: 2px solid #e3f2fd;
+        }
+        
+        .payment-section h4 {
+            color: #1e3c72;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-options {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-option:hover {
+            border-color: #2a5298;
+            transform: translateX(5px);
+        }
+        
+        .payment-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .payment-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .wave-logo {
+            background: linear-gradient(135deg, #FF6B00, #FF8C00);
+            color: white;
+        }
+        
+        .orange-logo {
+            background: linear-gradient(135deg, #FF7900, #FFA500);
+            color: white;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .trip-details {
+            background: #f0f7ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .admin-panel {
+            display: none;
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .bookings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .bookings-table th,
+        .bookings-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .bookings-table th {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .bookings-table tr:hover {
+            background: #f8fbff;
+        }
+        
+        .status-paid {
+            color: #4caf50;
+            font-weight: 600;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            .header-text h1 {
+                font-size: 1.5rem;
+            }
+            .trips-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-form {
+                grid-template-columns: 1fr;
+            }
+            .bookings-table {
+                font-size: 0.85rem;
+            }
+            .bookings-table th,
+            .bookings-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <div class="logo"></div>
+            <div class="header-text">
+                <h1>SALOUM Transport</h1>
+                <p>Transport universitaire UGB Saint-Louis</p>
+            </div>
+        </div>
+        <button class="admin-btn" onclick="showAdminLogin()">⚙️ Admin</button>
+    </div>
+
+    <div class="container">
+        <!-- PAGE UTILISATEUR -->
+        <div id="userPage">
+            <div class="card">
+                <h2>🎫 Destinations Disponibles</h2>
+                <div id="tripsContainer" class="trips-grid"></div>
+            </div>
+        </div>
+
+        <!-- PANNEAU ADMIN -->
+        <div id="adminPanel" class="admin-panel">
+            <div class="card">
+                <h2>⚙️ Ajouter une Destination</h2>
+                <form id="adminForm" class="admin-form">
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text" id="destination" required placeholder="Ex: Dakar">
+                    </div>
+                    <div class="form-group">
+                        <label>Type de Véhicule</label>
+                        <input type="text" id="vehicleType" required placeholder="Ex: Bus climatisé">
+                    </div>
+                    <div class="form-group">
+                        <label>Tarif (FCFA)</label>
+                        <input type="number" id="price" required placeholder="Ex: 5000">
+                    </div>
+                    <div class="form-group">
+                        <label>Heure de Départ</label>
+                        <input type="time" id="departureTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="departureDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Places Disponibles</label>
+                        <input type="number" id="seats" required placeholder="Ex: 40">
+                    </div>
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn">➕ Ajouter la Destination</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📋 Toutes les Réservations</h2>
+                <div id="bookingsContainer"></div>
+            </div>
+
+            <div class="card">
+                <button onclick="logout()" class="btn" style="background: #f44336;">🚪 Déconnexion</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONNEXION ADMIN -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3> Connexion Admin</h3>
+                <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="adminPassword" required placeholder="Entrez le mot de passe">
+                </div>
+                <button type="submit" class="btn">Se connecter</button>
+                <p style="color: #999; margin-top: 1rem; font-size: 0.9rem; text-align: center;">Par défaut: admin123</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE RÉSERVATION -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 Réserver votre voyage</h3>
+                <button class="close-btn" onclick="closeBookingModal()">&times;</button>
+            </div>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="lastName" required placeholder="Votre nom">
+                </div>
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" id="firstName" required placeholder="Votre prénom">
+                </div>
+                <div class="form-group">
+                    <label>Numéro WhatsApp</label>
+                    <input type="tel" id="phone" required placeholder="77 123 45 67">
+                </div>
+                <div class="form-group">
+                    <label>Lieu de Départ</label>
+                    <select id="departurePoint" required>
+                        <option value="">Sélectionnez...</option>
+                        <option value="Université Gaston Berger">Université Gaston Berger</option>
+                        <option value="Centre-ville Saint-Louis">Centre-ville Saint-Louis</option>
+                        <option value="Gare Routière">Gare Routière</option>
+                    </select>
+                </div>
+
+                <div id="tripDetails" class="trip-details"></div>
+
+                <div class="payment-section">
+                    <h4>💳 Choisir le mode de paiement</h4>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="wave" required>
+                            <div class="payment-logo wave-logo">WAVE</div>
+                            <div>
+                                <strong>Wave</strong>
+                                <p style="font-size: 0.85rem; color: #666;">Paiement instantané</p>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="orange" required>
+                            <div class="payment-logo orange-logo">OM</div>
+                            <div>
+                                <strong>Orange Money</strong>
+                                <p style="font-size: 0.85rem; color: #666;">Paiement mobile</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🎫 Confirmer et Payer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let trips = [];
+        let bookings = [];
+        let selectedTrip = null;
+        let selectedTripIndex = null;
+        const ADMIN_PASSWORD = 'admin123';
+
+        function displayTrips() {
+            const container = document.getElementById('tripsContainer');
+
+            if (trips.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🚌</div>
+                        <h3>Aucune destination disponible</h3>
+                        <p>Les destinations seront affichées ici</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = trips.map((trip, index) => {
+                let seatClass = 'seats-badge';
+                if (trip.seats < 10) seatClass += ' seats-low';
+
+                return `
+                    <div class="trip-card" onclick="openBooking(${index})">
+                        <div class="trip-destination">📍 ${trip.destination}</div>
+                        <div class="trip-price">${trip.price} FCFA</div>
+                        <div class="trip-info">
+                            <div class="trip-info-item"> ${trip.vehicleType}</div>
+                            <div class="trip-info-item"> ${new Date(trip.departureDate).toLocaleDateString('fr-FR')}</div>
+                            <div class="trip-info-item"> ${trip.departureTime}</div>
+                        </div>
+                        <span class="${seatClass}">
+                            ${trip.seats} place${trip.seats > 1 ? 's' : ''} disponible${trip.seats > 1 ? 's' : ''}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayBookings() {
+            const container = document.getElementById('bookingsContainer');
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>Aucune réservation</h3>
+                        <p>Les réservations apparaîtront ici</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Téléphone</th>
+                            <th>Destination</th>
+                            <th>Date</th>
+                            <th>Départ</th>
+                            <th>Paiement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bookings.map(b => `
+                            <tr>
+                                <td>${b.firstName} ${b.lastName}</td>
+                                <td>${b.phone}</td>
+                                <td>${b.destination}</td>
+                                <td>${new Date(b.date).toLocaleDateString('fr-FR')}</td>
+                                <td>${b.departurePoint}</td>
+                                <td class="status-paid">${b.paymentMethod === 'wave' ? '💳 Wave' : '📱 Orange Money'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showAdminLogin() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('loginForm').reset();
+        }
+
+        function logout() {
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('userPage').style.display = 'block';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                closeLoginModal();
+                document.getElementById('userPage').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                displayBookings();
+            } else {
+                alert('❌ Mot de passe incorrect!');
+            }
+        });
+
+        document.getElementById('adminForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const trip = {
+                destination: document.getElementById('destination').value,
+                vehicleType: document.getElementById('vehicleType').value,
+                price: document.getElementById('price').value,
+                departureTime: document.getElementById('departureTime').value,
+                departureDate: document.getElementById('departureDate').value,
+                seats: parseInt(document.getElementById('seats').value)
+            };
+
+            trips.push(trip);
+            displayTrips();
+            this.reset();
+            alert('✅ Destination ajoutée avec succès!');
+        });
+
+        function openBooking(index) {
+            selectedTripIndex = index;
+            selectedTrip = trips[index];
+            
+            if (selectedTrip.seats === 0) {
+                alert('❌ Désolé, il n\'y a plus de places disponibles.');
+                return;
+            }
+
+            document.getElementById('tripDetails').innerHTML = `
+                <h4 style="color: #1e3c72; margin-bottom: 0.5rem;">Détails du voyage</h4>
+                <p><strong>Destination:</strong> ${selectedTrip.destination}</p>
+                <p><strong>Date:</strong> ${new Date(selectedTrip.departureDate).toLocaleDateString('fr-FR')}</p>
+                <p><strong>Heure:</strong> ${selectedTrip.departureTime}</p>
+                <p><strong>Véhicule:</strong> ${selectedTrip.vehicleType}</p>
+                <p><strong>Tarif:</strong> ${selectedTrip.price} FCFA</p>
+                <p style="color: #f44336; font-weight: bold; margin-top: 0.5rem;">⚠️ Billet non remboursable</p>
+            `;
+            
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+            document.getElementById('bookingForm').reset();
+        }
+
+        document.getElementById('bookingModal').addEventListener('click', function(e) {
+            if (e.target === this) closeBookingModal();
+        });
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const phone = document.getElementById('phone').value;
+            const departurePoint = document.getElementById('departurePoint').value;
+
+            const booking = {
+                firstName,
+                lastName,
+                phone,
+                departurePoint,
+                destination: selectedTrip.destination,
+                date: selectedTrip.departureDate,
+                time: selectedTrip.departureTime,
+                vehicleType: selectedTrip.vehicleType,
+                price: selectedTrip.price,
+                paymentMethod
+            };
+
+            // Diminuer les places
+            trips[selectedTripIndex].seats--;
+            bookings.push(booking);
+            
+            // Message WhatsApp
+            const message = `🚌 *SALOUM TRANSPORT*
+✅ *RÉSERVATION CONFIRMÉE*
+
+Bonjour *${firstName} ${lastName}*,
+
+ *Destination:* ${selectedTrip.destination}
+ *Véhicule:* ${selectedTrip.vehicleType}
+ *Date:* ${new Date(selectedTrip.departureDate).toLocaleDateString('fr-FR')}
+ *Heure:* ${selectedTrip.departureTime}
+ *Départ:* ${departurePoint}
+ *Tarif:* ${selectedTrip.price} FCFA
+💳 *Paiement:* ${paymentMethod === 'wave' ? 'Wave' : 'Orange Money'}
+
+⚠️ *BILLET NON REMBOURSABLE*
+
+Présentez-vous 15 minutes avant.
+
+Merci! 🙏
+_SALOUM Transport - UGB_`;
+
+            // Formater le numéro (supprimer espaces, ajouter +221)
+            const whatsappPhone = phone.replace(/\s/g, '').replace(/^0/, '221');
+            const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`;
+            
+            // Redirection selon le mode de paiement
+            if (paymentMethod === 'wave') {
+                // Redirection vers Wave
+                const waveUrl = `https://www.wave.com/send?amount=${selectedTrip.price}&to=SALOUM_TRANSPORT&note=Reservation_${firstName}_${lastName}`;
+                window.open(waveUrl, '_blank');
+            } else {
+                // Redirection vers Orange Money
+                const orangeUrl = `tel:*144*4*1*${selectedTrip.price}#`;
+                window.location.href = orangeUrl;
+            }
+            
+            // Ouvrir WhatsApp après 1 seconde
+            setTimeout(() => {
+                window.open(whatsappUrl, '_blank');
+                alert('✅ Réservation confirmée!\n\n📱 Message WhatsApp envoyé\n💳 Procédez au paiement');
+            }, 1000);
+            
+            displayTrips();
+            closeBookingModal();
+        });
+
+        // Initialiser l'affichage
+        displayTrips();
+    </script>
+</body>
+
+</html>
